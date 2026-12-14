@@ -652,6 +652,31 @@ document.querySelector("#app").innerHTML = `
 
             </div>
 
+            <div class="section-heading audit-history-heading">
+                <h3>Question & Answer History</h3>
+                <p>Review the exact question submitted and the answer returned by MetricMind.</p>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User Question</th>
+                                <th>MetricMind Answer</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="qaHistoryBody">
+                            <tr>
+                                <td colspan="4">Loading question and answer history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </section>
 
     </main>
@@ -1710,11 +1735,24 @@ async function loadAudit() {
             "#auditBody"
         );
 
+    const qaBody =
+        document.querySelector(
+            "#qaHistoryBody"
+        );
+
 
     body.innerHTML = `
         <tr>
             <td colspan="7">
                 Loading audit history...
+            </td>
+        </tr>
+    `;
+
+    qaBody.innerHTML = `
+        <tr>
+            <td colspan="4">
+                Loading question and answer history...
             </td>
         </tr>
     `;
@@ -1736,6 +1774,14 @@ async function loadAudit() {
                 <tr>
                     <td colspan="7">
                         No queries recorded yet.
+                    </td>
+                </tr>
+            `;
+
+            qaBody.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        No question and answer history yet.
                     </td>
                 </tr>
             `;
@@ -1809,7 +1855,28 @@ async function loadAudit() {
             )
             .join("");
 
+
+        qaBody.innerHTML =
+            response.history
+            .map(
+                item => `
+                <tr>
+                    <td>#${item.id}</td>
+                    <td class="question-cell">${escapeHTML(item.question || "—")}</td>
+                    <td class="answer-history-cell">${escapeHTML(item.answer || "Answer not available for older records.")}</td>
+                    <td>${new Date(item.created_at).toLocaleString()}</td>
+                </tr>
+                `
+            )
+            .join("");
+
     } catch (error) {
+
+        qaBody.innerHTML = `
+            <tr>
+                <td colspan="4">${escapeHTML(error.message)}</td>
+            </tr>
+        `;
 
         body.innerHTML = `
             <tr>
