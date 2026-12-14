@@ -305,6 +305,7 @@ def ask_metricmind(
                     "Governed period comparison "
                     "and cost-driver analysis"
                 ),
+                answer=result.get("explanation", ""),
                 governed=True
             )
 
@@ -335,6 +336,7 @@ def ask_metricmind(
             metric=result["metric"],
             filters=result["filters"],
             generated_query=result["query"],
+            answer=result["answer"],
             governed=True
         )
 
