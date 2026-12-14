@@ -99,6 +99,7 @@ class AuditService:
                 :metric,
                 :filters,
                 :generated_query,
+                :answer,
                 :governed,
                 :created_at
             )
@@ -162,6 +163,7 @@ class AuditService:
                 metric,
                 filters,
                 generated_query,
+                answer,
                 governed,
                 created_at
 
