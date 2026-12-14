@@ -40,6 +40,8 @@ class AuditService:
 
                 generated_query TEXT,
 
+                answer TEXT,
+
                 governed INTEGER NOT NULL,
 
                 created_at TEXT NOT NULL
@@ -50,6 +52,16 @@ class AuditService:
         with self.engine.begin() as connection:
 
             connection.execute(query)
+
+            # Safely upgrade existing databases created before answer history.
+            columns = connection.execute(
+                text("PRAGMA table_info(query_audit)")
+            ).mappings().all()
+
+            if not any(column["name"] == "answer" for column in columns):
+                connection.execute(
+                    text("ALTER TABLE query_audit ADD COLUMN answer TEXT")
+                )
 
 
     # -----------------------------------------------------
@@ -63,6 +75,7 @@ class AuditService:
         metric=None,
         filters=None,
         generated_query=None,
+        answer=None,
         governed=True
     ):
 
@@ -75,6 +88,7 @@ class AuditService:
                 metric,
                 filters,
                 generated_query,
+                answer,
                 governed,
                 created_at
             )
@@ -109,6 +123,9 @@ class AuditService:
 
             "generated_query":
                 generated_query,
+
+            "answer":
+                answer,
 
             "governed":
                 1 if governed else 0,
@@ -190,6 +207,9 @@ class AuditService:
 
                 "generated_query":
                     row["generated_query"],
+
+                "answer":
+                    row["answer"],
 
                 "governed":
                     bool(
